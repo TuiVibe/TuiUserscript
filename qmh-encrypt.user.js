@@ -5,6 +5,8 @@
 // @include      /^https:\/\/qm.*\/.*$/
 // @grant        none
 // @allFrames    true
+// @downloadURL  https://raw.githubusercontent.com/TuiVibe/TuiUserscript/refs/heads/main/qmh-encrypt.user.js
+// @updateURL    https://raw.githubusercontent.com/TuiVibe/TuiUserscript/refs/heads/main/qmh-encrypt.user.js
 // @require      https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js
 // @run-at       document-start
 // ==/UserScript==
