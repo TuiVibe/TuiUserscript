@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Voz bypass anti adblock
 // @namespace    Voz bypass anti adblock
-// @version      1.9
+// @version      2.0
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=voz.vn
 // @author       siritami
 // @match        https://voz.vn/*
@@ -109,8 +109,10 @@
             if (!token) return;
             const prefix = (document.documentElement.getAttribute('data-cookie-prefix') || 'xf_') + 'ls';
             const m = document.cookie.match(new RegExp('(?:^|; )' + prefix + '=([^;]*)'));
-            const list = (m ? m[1].split('_') : []).concat(token).slice(-10);
-            document.cookie = prefix + '=' + list.join('_') + '; path=/; max-age=172800; samesite=lax; secure';
+            const list = m && m[1] ? m[1].split('_') : [];
+            if (list[list.length - 1] === token) return;
+            list.push(token);
+            document.cookie = prefix + '=' + list.slice(-10).join('_') + '; path=/; max-age=172800; samesite=lax; secure';
         } catch (e) {}
     }
     if (document.readyState === 'loading') {
@@ -163,7 +165,9 @@
     function sendTrackViews(final) {
         document.querySelectorAll('.samItem[data-id]').forEach(el => scanNode(el));
         const csrf = getCsrf();
-        if (!csrf) return;
+        if (final) mo.disconnect();
+        if (!csrf) { keepXfrToken(); return; }
+        const pending = [];
         for (const [id, item] of seenItems) {
             if (item.sent) continue;
             item.sent = true;
@@ -174,7 +178,7 @@
                 _xfRequestUri: location.pathname + location.search,
                 _xfToken: csrf
             });
-            fetch('/index.php?sam-item/' + encodeURIComponent(id) + '/track-view', {
+            pending.push(fetch('/index.php?sam-item/' + encodeURIComponent(id) + '/track-view', {
                 method: 'POST',
                 credentials: 'same-origin',
                 headers: {
@@ -183,9 +187,9 @@
                     'Accept': 'application/json'
                 },
                 body
-            }).catch(() => {});
+            }).catch(() => {}));
         }
-        if (final) mo.disconnect();
+        Promise.allSettled(pending).then(keepXfrToken, keepXfrToken);
     }
     setTimeout(() => sendTrackViews(false), 4000);
     window.addEventListener('pagehide', () => sendTrackViews(true));
