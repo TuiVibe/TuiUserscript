@@ -438,21 +438,37 @@
       max-height:80vh;overflow:auto;background:#17191d;color:#e8eaed;border:1px solid #33363d;border-radius:12px;
       padding:14px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.5)}
     #sb-masque-panel.sb-hidden{display:none}
-    #sb-masque-panel h3{margin:0 0 8px;font-size:14px}
-    #sb-masque-panel label{display:block;margin:8px 0 4px;color:#a8adb7;font-size:12px}
-    #sb-masque-panel input,#sb-masque-panel select,#sb-masque-panel textarea{width:100%;box-sizing:border-box;background:#0f1114;color:#e8eaed;
+    #sb-masque-panel h3{margin:0 0 8px;font-size:14px;text-align:center}
+    #sb-masque-panel .sb-field{text-align:left}
+    #sb-masque-panel label{display:block;margin:8px 0 4px;color:#a8adb7;font-size:12px;text-align:left}
+    #sb-masque-panel input,#sb-masque-panel textarea{width:100%;box-sizing:border-box;background:#0f1114;color:#e8eaed;
       border:1px solid #3a3f47;border-radius:6px;padding:6px 8px;font:12px/1.4 ui-monospace,Consolas,monospace}
+    #sb-masque-panel .sb-select{position:relative}
+    #sb-masque-panel .sb-select-btn{width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;
+      background:#0f1114;color:#e8eaed;border:1px solid #3a3f47;border-radius:6px;padding:6px 8px;
+      font:12px/1.4 ui-monospace,Consolas,monospace;text-align:left;cursor:pointer}
+    #sb-masque-panel .sb-select-btn::after{content:'';width:6px;height:6px;flex:none;margin-top:-3px;
+      border-right:2px solid #a8adb7;border-bottom:2px solid #a8adb7;transform:rotate(45deg)}
+    #sb-masque-panel .sb-select.sb-open .sb-select-btn{border-color:#2f6fed}
+    #sb-masque-panel .sb-select.sb-open .sb-select-btn::after{margin-top:2px;transform:rotate(225deg)}
+    #sb-masque-panel .sb-select-list{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:10;
+      background:#17191d;border:1px solid #3a3f47;border-radius:6px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+    #sb-masque-panel .sb-select.sb-open .sb-select-list{display:block}
+    #sb-masque-panel .sb-select-option{padding:6px 8px;border-radius:4px;cursor:pointer;
+      font:12px/1.4 ui-monospace,Consolas,monospace;color:#e8eaed;text-align:left}
+    #sb-masque-panel .sb-select-option.sb-selected{background:#252a33;color:#fff}
+    #sb-masque-panel .sb-select-option:hover,#sb-masque-panel .sb-select-option.sb-selected:hover{background:#2f6fed;color:#fff}
     #sb-masque-panel textarea{resize:vertical}
-    .sb-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .sb-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:flex-start}
     .sb-actions button{background:#2f6fed;color:#fff;border:none;border-radius:6px;padding:7px 11px;
       font:600 12px system-ui,sans-serif;cursor:pointer}
     .sb-actions button.sb-secondary{background:#3a3f47}
     .sb-actions button:disabled{opacity:.5;cursor:default}
     #sb-masque-log{margin-top:10px;max-height:140px;overflow:auto;background:#0f1114;border:1px solid #2b2f36;
-      border-radius:6px;padding:6px 8px;font:11.5px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;color:#c8cdd6}
+      border-radius:6px;padding:6px 8px;font:11.5px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;color:#c8cdd6;text-align:left}
     #sb-masque-log .sb-err{color:#ff6b6b}
     #sb-masque-log .sb-ok{color:#5cd68d}
-    .sb-warn{margin-top:8px;color:#f6821f;font-size:11.5px}
+    #sb-masque-panel .sb-warn{margin-top:8px;color:#f6821f;font-size:11.5px;text-align:center}
   `;
   document.head.appendChild(style);
 
@@ -466,13 +482,20 @@
   panel.className = 'sb-hidden';
   panel.innerHTML = `
     <h3>Cloudflare ZeroTrust &rarr; sing-box MASQUE</h3>
-    <label for="sb-mode">sing-box mode</label>
-    <select id="sb-mode">
-      <option value="proxy">Proxy (desktop, 127.0.0.1:1080)</option>
-      <option value="vpn">VPN (TUN, Android/desktop)</option>
-    </select>
-    <label for="sb-name">Device name (optional)</label>
-    <input id="sb-name" type="text" placeholder="e.g. my-laptop">
+    <div class="sb-field">
+      <label id="sb-mode-label">sing-box mode</label>
+      <div class="sb-select" id="sb-mode">
+        <button type="button" class="sb-select-btn" id="sb-mode-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="sb-mode-label sb-mode-value"><span id="sb-mode-value">Proxy (desktop, 127.0.0.1:1080)</span></button>
+        <div class="sb-select-list" role="listbox" aria-labelledby="sb-mode-label">
+          <div class="sb-select-option sb-selected" role="option" data-value="proxy" aria-selected="true">Proxy (desktop, 127.0.0.1:1080)</div>
+          <div class="sb-select-option" role="option" data-value="vpn" aria-selected="false">VPN (TUN, Android/desktop)</div>
+        </div>
+      </div>
+    </div>
+    <div class="sb-field">
+      <label for="sb-name">Device name (optional)</label>
+      <input id="sb-name" type="text" placeholder="e.g. my-laptop">
+    </div>
     <div class="sb-actions">
       <button id="sb-run">Register &amp; Generate</button>
       <button id="sb-copy-singbox" class="sb-secondary" disabled>Copy config for SingBox</button>
@@ -485,13 +508,55 @@
 
   const $ = id => panel.querySelector(id);
   const modeSelect = $('#sb-mode');
+  const modeBtn = $('#sb-mode-btn');
+  const modeValueEl = $('#sb-mode-value');
+  const modeOptions = [...modeSelect.querySelectorAll('.sb-select-option')];
   const nameInput = $('#sb-name');
   const logEl = $('#sb-masque-log');
   const runBtn = $('#sb-run');
 
+  let modeValue = 'proxy';
   let desktopText = '';
   let androidText = '';
   let usqueText = '';
+
+  function setMode(value) {
+    const opt = modeOptions.find(o => o.dataset.value === value) || modeOptions[0];
+    modeValue = opt.dataset.value;
+    modeValueEl.textContent = opt.textContent;
+    for (const o of modeOptions) {
+      const on = o === opt;
+      o.classList.toggle('sb-selected', on);
+      o.setAttribute('aria-selected', String(on));
+    }
+  }
+
+  function closeMode() {
+    modeSelect.classList.remove('sb-open');
+    modeBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  modeBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = modeSelect.classList.toggle('sb-open');
+    modeBtn.setAttribute('aria-expanded', String(open));
+  });
+
+  for (const opt of modeOptions) {
+    opt.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setMode(opt.dataset.value);
+      closeMode();
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!modeSelect.contains(e.target)) closeMode();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeMode();
+  });
 
   function log(msg, cls) {
     const line = document.createElement('div');
@@ -558,7 +623,7 @@
   });
 
   $('#sb-copy-singbox').addEventListener('click', () => {
-    if (modeSelect.value === 'vpn') copy(androidText, 'SingBox VPN (TUN) config');
+    if (modeValue === 'vpn') copy(androidText, 'SingBox VPN (TUN) config');
     else copy(desktopText, 'SingBox Proxy config');
   });
   $('#sb-copy-usque').addEventListener('click', () => copy(usqueText, 'Usque config'));
