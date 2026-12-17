@@ -7,6 +7,7 @@
 // @match        https://voz.vn/*
 // @run-at       document-start
 // @grant        none
+// @license      GPL-3.0
 // @downloadURL  https://raw.githubusercontent.com/TuiVibe/TuiUserscript/refs/heads/main/voz-anti-adblock.user.js
 // @updateURL    https://raw.githubusercontent.com/TuiVibe/TuiUserscript/refs/heads/main/voz-anti-adblock.user.js
 // ==/UserScript==
